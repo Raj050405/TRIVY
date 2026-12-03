@@ -14,20 +14,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install Trivy
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install wget apt-transport-https gnupg lsb-release -y
-          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
-          echo deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main | sudo tee -a /etc/apt/sources.list.d/trivy.list
-          sudo apt-get update -y
-          sudo apt-get install trivy -y
-
       - name: Run Trivy Scan (Filesystem)
-        run: |
-          echo "🔍 Running Trivy security and secret scan..."
-          trivy fs --scanners vuln,secret --exit-code 0 --format table -o trivy-scan-report.txt .
-          echo "✅ Trivy scan completed successfully!" >> $GITHUB_STEP_SUMMARY
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln,secret'
+          format: 'table'
+          output: 'trivy-scan-report.txt'
+          exit-code: '0'
 
       - name: Upload Trivy Report as Artifact
         uses: actions/upload-artifact@v4
@@ -58,7 +53,7 @@ jobs:
             The full vulnerability & secret scan report is attached below.
 
             --
-            Regards,  
-            🧑‍💻 GitHub Security Bot  
+            Regards,
+            🧑‍💻 GitHub Security Bot
             (Automated Trivy Scan)
           attachments: trivy-scan-report.txt
